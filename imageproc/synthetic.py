@@ -46,3 +46,23 @@ def make_condition(base: np.ndarray, condition: str, seed: int = 0) -> np.ndarra
         f[m < 0.025] = 0
         f[m > 0.975] = 255
     return np.clip(f, 0, 255).astype(np.uint8)
+
+
+FOLLOWUP_ROI = (136, 86, 68, 68)   # 두 시점의 병변이 모두 들어가는 ROI (x, y, w, h)
+
+
+def make_followup_pair(seed: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """경과 영상 비교용 모의 시점 쌍: t1 은 병변이 커지고(반지름 22→28), 전체 밝기가 약간 다르며 잡음이 있다."""
+    t0 = make_phantom()
+    img = np.full((SIZE, SIZE), 25, np.float32)
+    cv2.ellipse(img, (128, 128), (105, 90), 0, 0, 360, 105, -1)
+    yy = np.linspace(-12, 12, SIZE, dtype=np.float32)[:, None]
+    img += yy * (img > 50)
+    cv2.circle(img, (170, 120), 28, 175, -1)
+    cv2.circle(img, (90, 150), 18, 55, -1)
+    for x, y in [(110, 90), (125, 100), (135, 85), (100, 120)]:
+        cv2.circle(img, (x, y), 2, 190, -1)
+    cv2.line(img, (60, 110), (120, 190), 150, 1)
+    img = cv2.GaussianBlur(img, (0, 0), 1.2) + 6          # 촬영 조건 차이 모사(밝기 +6)
+    img += np.random.default_rng(seed).normal(0, 4, img.shape)
+    return t0, np.clip(img, 0, 255).astype(np.uint8)
