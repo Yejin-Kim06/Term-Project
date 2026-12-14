@@ -12,6 +12,20 @@ render_processing_page(
 ```
 권한 검사(검토 담당자만 처리 가능 등)는 **호출하는 쪽(팀 공통 코드)** 에서 한 뒤 이 함수를 호출하세요. 이 모듈은 Firebase 에 접근하지 않습니다.
 
+## 경과 영상 비교 호출 (특화 기능)
+```python
+from app.followup_page import render_followup_page
+render_followup_page(
+    user=st.session_state["user_email"], case_id=selected_case_id,
+    images=((bytes_a, filename_a, "2026-10-01"), (bytes_b, filename_b, "2026-11-01")),  # 같은 케이스의 시점 영상 2개 (이전, 이후)
+    previous_records=records_for_case,   # 선택: 이 케이스의 이전 처리/비교 기록 dict 리스트 (이전 설정 불러오기에 사용)
+    save_record=save_followup_record,    # dict 1건 저장 (kind="followup_compare")
+)
+```
+시점 영상의 등록·조회·선택 화면은 케이스·DB 담당 영역입니다. 이 화면은 선택된 두 영상 바이트만 받습니다.
+저장 문서는 `FollowupRecord.to_firestore_dict()` 이며 `kind="followup_compare"`, `image_a/image_b`(sha256, filename, label),
+`algorithm, params, roi, align, stats_a, stats_b, delta, metrics, area_a, area_b, change_fraction` 등을 가집니다.
+
 ## Firestore `processing_history/{record_id}` 문서 (`ProcessingRecord.to_firestore_dict()`)
 | 필드 | 예 |
 |---|---|
@@ -33,6 +47,6 @@ render_processing_page(
 ```bash
 pip install -r requirements.txt
 python scripts/make_samples.py && python scripts/run_experiments.py
-pytest -q                              # 단위 61 + 화면 시나리오 4
+pytest -q                              # 단위 84 + 화면 시나리오 8
 streamlit run app/streamlit_app.py     # 영상처리 화면 단독 확인
 ```

@@ -10,6 +10,7 @@
 | 히스토그램 | `imageproc/histogram.py` |
 | 결과 비교(지표/파라미터 스윕) | `imageproc/compare.py` |
 | 처리 이력 · 리포트(MD/HTML/JSON) | `imageproc/report.py` |
+| 경과 영상 비교(특화 기능) | `imageproc/followup.py`, `app/followup_page.py` |
 | Streamlit 화면 | `app/` |
 
 ## 실행
@@ -23,6 +24,7 @@ pytest -q
 ## 문서
 - `docs/ALGORITHMS.md` 알고리즘 설명·실험 결과·한계 (보고서 03장 초안)
 - `docs/INTEGRATION.md` 팀 앱 통합과 Firestore 이력 스키마
+- `docs/FOLLOWUP.md` 특화 기능(경과 영상 비교) 설계·검증·한계 (보고서 04장 초안)
 - `docs/DEMO_SCRIPT.md` 시연 영상 촬영 대본
 - `docs/ISSUES_AND_PRS.md`, `docs/CONTRIBUTION.md` Issue/PR 초안과 개인 기여 표
 - `results/` 비교 실험 산출물 (`python scripts/run_experiments.py` 로 재현)
