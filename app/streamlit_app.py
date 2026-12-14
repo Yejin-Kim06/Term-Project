@@ -10,6 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
 
+from app.followup_page import render_followup_page  # noqa: E402
 from app.processing_page import render_processing_page  # noqa: E402
 
 st.set_page_config(page_title="영상처리 · ROI 분석", layout="wide")
@@ -17,4 +18,10 @@ user = st.sidebar.text_input("실행자(데모용)", value="demo-user", key="dem
 if not user.strip():
     st.sidebar.error("실행자를 입력하세요.")
     st.stop()
-render_processing_page(user=user, case_id=st.sidebar.text_input("케이스 ID(선택)", value="", key="demo_case") or None)
+case_id = st.sidebar.text_input("케이스 ID(선택)", value="", key="demo_case") or None
+page = st.sidebar.radio("화면", ["영상처리 · ROI 분석", "경과 영상 비교"], key="demo_page")
+st.sidebar.divider()
+if page == "경과 영상 비교":
+    render_followup_page(user=user, case_id=case_id)
+else:
+    render_processing_page(user=user, case_id=case_id)
