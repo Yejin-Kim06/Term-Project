@@ -19,3 +19,12 @@ python scripts/make_samples.py        # 합성 샘플(모의 케이스) 생성
 streamlit run app/streamlit_app.py
 pytest -q
 ```
+
+## 문서
+- `docs/ALGORITHMS.md` 알고리즘 설명·실험 결과·한계 (보고서 03장 초안)
+- `docs/INTEGRATION.md` 팀 앱 통합과 Firestore 이력 스키마
+- `docs/DEMO_SCRIPT.md` 시연 영상 촬영 대본
+- `docs/ISSUES_AND_PRS.md`, `docs/CONTRIBUTION.md` Issue/PR 초안과 개인 기여 표
+- `results/` 비교 실험 산출물 (`python scripts/run_experiments.py` 로 재현)
+
+교육용 모의 케이스 결과이며 실제 진단이나 임상 성능을 입증하지 않습니다.

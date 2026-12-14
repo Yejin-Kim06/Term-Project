@@ -6,7 +6,7 @@
 
 | 구현 내용 | 코드 위치 | Issue / 커밋 / PR | 검증 결과 |
 |---|---|---|---|
-| 영상 로딩·검증(PNG/JPEG/DICOM) | `imageproc/io.py` | Issue #__ / `git log --grep "feat(io)"` / PR #__ | `tests/test_io.py` 13건 |
+| 영상 로딩·검증(PNG/JPEG/DICOM) | `imageproc/io.py` | Issue #__ / `git log --grep "feat(io)"` / PR #__ | `tests/test_io.py` 12건 |
 | 알고리즘 10종, 설정값 조절 | `imageproc/algorithms.py` | Issue #__ / `feat(algorithms)` / PR #__ | `tests/test_algorithms.py` |
 | ROI 선택·통계 | `imageproc/roi.py` | Issue #__ / `feat(roi)` / PR #__ | `tests/test_roi_hist_compare.py` |
 | 히스토그램 | `imageproc/histogram.py` | `feat(histogram)` | 동일 |
