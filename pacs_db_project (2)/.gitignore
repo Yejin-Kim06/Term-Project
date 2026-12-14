@@ -1,0 +1,10 @@
+# 비밀값과 업로드 데이터는 저장소에 올리지 않습니다.
+.env
+.env.local
+.streamlit/secrets.toml
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+data/
+__pycache__/
+.pytest_cache/
+services/

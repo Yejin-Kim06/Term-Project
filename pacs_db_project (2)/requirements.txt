@@ -1,0 +1,6 @@
+firebase-admin>=6.5
+streamlit>=1.40
+pytest>=8
+pydicom>=2.4
+numpy>=1.26
+pillow>=10

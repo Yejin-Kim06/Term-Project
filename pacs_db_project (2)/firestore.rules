@@ -1,0 +1,11 @@
+// 이 프로젝트는 Python 서버(Admin SDK)만 Firestore에 접속합니다.
+// Admin SDK는 규칙을 거치지 않으므로, 권한 검사는 pacs_db/service.py가 담당합니다.
+// 브라우저나 앱이 Firebase 설정값(apiKey 등)으로 DB에 직접 접속하는 것은 전부 막습니다.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

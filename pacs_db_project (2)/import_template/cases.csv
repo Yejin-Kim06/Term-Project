@@ -1,0 +1,3 @@
+﻿case_no,exam_type,exam_date,description,source,source_url,license,image_files
+DEMO-001,CT,2026-12-01,흉부 CT 모의 케이스,TCIA (컬렉션 이름 적기),https://www.cancerimagingarchive.net/,라이선스 적기 (예: CC BY 4.0),demo001_a.png;demo001_b.png
+DEMO-002,MR,2026-12-02,뇌 MR 모의 케이스,TCIA (컬렉션 이름 적기),https://www.cancerimagingarchive.net/,라이선스 적기 (예: CC BY 4.0),demo002_a.png
