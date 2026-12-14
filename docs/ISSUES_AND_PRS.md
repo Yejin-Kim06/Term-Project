@@ -12,7 +12,8 @@
 | 5 | 처리 이력·리포트 생성 | 본인 | Firestore 문서 dict, MD/HTML 리포트 | `feature/report` |
 | 6 | 합성 샘플·비교 실험 | 본인 | 조건별 실험 결과 CSV/그림 | `feature/samples-experiments` |
 | 7 | Streamlit 영상처리 화면 | 본인 | 설정값 슬라이더, ROI, 비교, 이력 저장 | `feature/streamlit-processing-page` |
-| 8 | 팀 앱 통합(권한·Firestore 저장 연결) | 본인 + DB 담당 | `render_processing_page` 호출, 저장 콜백 연결 | (통합 시 생성) |
+| 8 | 경과 영상 비교(특화 기능) | 본인 | 두 시점을 같은 ROI·설정으로 비교, 이전 설정 불러오기, 비교 기록 | `feature/followup-core`, `feature/followup-page` |
+| 9 | 팀 앱 통합(권한·Firestore 저장 연결) | 본인 + DB 담당 | `render_processing_page` 호출, 저장 콜백 연결 | (통합 시 생성) |
 
 ## PR 본문 템플릿
 ```
@@ -24,7 +25,7 @@
 - tests/test_algorithms.py: 전체 알고리즘 실행, 잘못된 설정값 사유 검증
 
 ## 테스트 결과
-pytest -q  →  65 passed
+pytest -q  →  전체 통과
 
 ## 리뷰 요청
 - 파라미터 범위(예: Canny low<high)가 합리적인지
