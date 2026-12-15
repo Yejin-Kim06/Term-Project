@@ -1,0 +1,4 @@
+# Optional dependencies for the Viewer AI demonstration only.
+# Install after the main requirements.txt when AI analysis is needed.
+torch>=2.0
+torchxrayvision>=1.2

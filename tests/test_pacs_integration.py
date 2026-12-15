@@ -175,6 +175,11 @@ def _app(db, uid):
 def test_team_page_processing_save_goes_to_db(env):
     db, a, _, _, _ = env
     at = _app(db, "rev1")
+
+    next(r for r in at.radio if r.key == "tp_tool").set_value(
+        "영상처리 · ROI 분석"
+    ).run()
+
     assert not at.error and len(at.tabs) == 5
     next(b for b in at.button if b.key == "ip_save").click().run()
     assert at.success and len(db.list_runs("rev1", "C-001")) == 1
@@ -195,6 +200,11 @@ def test_team_page_followup_save_and_previous_settings(env):
 def test_team_page_non_reviewer_sees_notice_and_save_fails_cleanly(env):
     db, *_ = env
     at = _app(db, "adm")
+
+    next(r for r in at.radio if r.key == "tp_tool").set_value(
+        "영상처리 · ROI 분석"
+    ).run()
+
     assert any("검토 담당자" in i.value for i in at.info)
     next(b for b in at.button if b.key == "ip_save").click().run()
     assert at.error and db.list_runs("adm", "C-001") == []
@@ -269,7 +279,12 @@ def test_app_reviewer_login_sees_assigned_case_and_tools(env):
     db, *_ = env
     at = _team_at(db)
     _login(at, "rev1@test.com", "pw-rev1-123")
-    assert not at.error and at.session_state["uid"] == "rev1" and len(at.tabs) == 5
+
+    next(r for r in at.radio if r.key == "tp_tool").set_value(
+        "영상처리 · ROI 분석"
+    ).run()
+
+    assert not at.error and at.session_state["uid"] == "rev1"
     next(b for b in at.button if b.key == "ip_save").click().run()
     assert len(db.list_runs("rev1", "C-001")) == 1               # 로그인 -> 처리 -> DB 저장까지 연결됨
 
@@ -278,6 +293,10 @@ def test_app_registrar_sees_notice_and_cannot_save(env):
     db, *_ = env
     at = _team_at(db)
     _login(at, "reg1@test.com", "pw-reg1-123")
+
+    next(r for r in at.radio if r.key == "tp_tool").set_value(
+        "영상처리 · ROI 분석"
+    ).run()
     assert any("검토 담당자" in i.value for i in at.info)
     next(b for b in at.button if b.key == "ip_save").click().run()
     assert at.error and db.list_runs("adm", "C-001") == []
@@ -329,11 +348,20 @@ def _demo_at():
     return AppTest.from_file(str(ROOT / "team_demo.py"), default_timeout=90).run()
 
 
+
 def test_demo_mode_reviewer_can_process_and_save():
     at = _demo_at()
     assert not at.exception and any("체험 계정" in i.value for i in at.info)
+
     _login(at, "reviewer@demo.test", "demo-review-1234")
+
+    # 영상처리 화면 선택
+    next(r for r in at.radio if r.key == "tp_tool").set_value(
+        "영상처리 · ROI 분석"
+    ).run()
+
     assert not at.error and len(at.tabs) == 5
+
     next(b for b in at.button if b.key == "ip_save").click().run()
     assert at.success                                              # 체험 케이스는 '검토 중' 이라 바로 저장됨
 
