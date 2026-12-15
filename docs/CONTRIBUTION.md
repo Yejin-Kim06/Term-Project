@@ -14,6 +14,7 @@
 | 리포트·이력 | `imageproc/report.py` | `feat(report)` | `tests/test_report.py` |
 | 영상처리 화면 | `app/processing_page.py` | `feat(app)` | `tests/test_app.py` (AppTest 4건) |
 | 특화 기능: 경과 영상 비교 | `imageproc/followup.py`, `app/followup_page.py` | `feat(followup)`, `feat(app): 경과 영상 비교` | `tests/test_followup.py` 23건, `tests/test_app.py` 4건 |
+| 팀 DB(pacs_db) 연결 | `app/pacs_adapter.py`, `app/team_pages.py` | `feat(integration)`, `test(integration)` | `tests/test_pacs_integration.py` 17건(실제 PacsDB 메모리 저장소) |
 | 시연 영상 촬영 | `docs/DEMO_SCRIPT.md` | — | 영상 링크 열람 권한 확인 |
 
 - 코드 작성에 AI(Claude)를 활용했습니다. 커밋 메시지의 `Co-Authored-By` 로 표시했고, 본인이 실행·검증·이해한 내용만 보고서에 기재하세요(아래 "직접 확인할 것").

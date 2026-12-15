@@ -16,6 +16,7 @@ from typing import Callable
 import pandas as pd
 import streamlit as st
 
+from app._compat import call_save_record
 from imageproc.algorithms import CATEGORY_LABELS, get_algorithm, list_algorithms
 from imageproc.compare import INTERPRETATION_NOTE
 from imageproc.followup import (ALIGN_MODES, FOLLOWUP_NOTE, FollowupError, build_followup_report, compare_timepoints,
@@ -191,7 +192,7 @@ def render_followup_page(user: str, case_id: str | None = None, images=None, pre
             else:
                 try:
                     if save_record is not None:
-                        save_record(d)
+                        call_save_record(save_record, d, rep["comparison_png"])
                     ss[HIST].append({"fp": fp, "record": d})
                     st.success("비교 기록을 저장했습니다.")
                 except Exception as e:  # 저장 실패 시 기록을 남기지 않아 DB/화면 불일치 방지
