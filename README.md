@@ -11,6 +11,7 @@
 | 결과 비교(지표/파라미터 스윕) | `imageproc/compare.py` |
 | 처리 이력 · 리포트(MD/HTML/JSON) | `imageproc/report.py` |
 | 경과 영상 비교(특화 기능) | `imageproc/followup.py`, `app/followup_page.py` |
+| 팀 DB(pacs_db) 연결 | `app/pacs_adapter.py`, `app/team_pages.py` |
 | Streamlit 화면 | `app/` |
 
 ## 실행
