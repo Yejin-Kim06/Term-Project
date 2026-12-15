@@ -3,7 +3,7 @@
     from app.processing_page import render_processing_page
     render_processing_page(user=st.session_state["user_email"], case_id=selected_case_id,
                            image=(bytes, filename),            # 케이스에서 고른 영상(없으면 업로드/샘플)
-                           save_record=firestore_save_fn)      # dict 1건을 Cloud Firestore 에 저장하는 함수
+                           save_record=firestore_save_fn)      # dict 1건 저장 함수. result_png 인자를 받으면 결과 영상 PNG 바이트도 전달
 
 save_record 를 넘기지 않으면 세션 안에서만 이력을 보관하고 JSON 으로 내려받을 수 있다.
 """
@@ -12,10 +12,12 @@ from __future__ import annotations
 import pathlib
 from typing import Callable
 
+import cv2
 import numpy as np
 import pandas as pd
 import streamlit as st
 
+from app._compat import call_save_record
 from imageproc.algorithms import (CATEGORY_LABELS, ParameterError, apply_algorithm, get_algorithm,
                                   list_algorithms, validate_params)
 from imageproc.compare import (INTERPRETATION_NOTE, compare_algorithms, difference_image, parameter_sweep)
@@ -188,7 +190,7 @@ def render_processing_page(user: str, case_id: str | None = None, image: tuple[b
             else:
                 try:
                     if save_record is not None:
-                        save_record(rec.to_firestore_dict())
+                        call_save_record(save_record, rec.to_firestore_dict(), cv2.imencode(".png", proc)[1].tobytes())
                     st.session_state[hist_key].append({"fp": fp, "record": rec.to_firestore_dict()})
                     st.success("이력을 저장했습니다.")
                 except Exception as e:   # DB 저장 실패 시 결과/기록 불일치 방지: 이력에 넣지 않고 알림
