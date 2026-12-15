@@ -5,6 +5,15 @@ Firestore 규칙은 모든 직접 접속을 막고, 권한 검사는 `PacsDB` �
 
 > 비밀값(apiKey, 서비스 계정 JSON)은 **절대 저장소에 올리지 마세요.** 환경 변수나 `.streamlit/secrets.toml` 에만 둡니다(둘 다 `.gitignore` 에 있음).
 
+## 0. 키 없이 실행하기 (체험 모드)
+`apiKey`·서비스 계정 키가 없어도 같은 화면을 확인할 수 있습니다. 로그인은 가짜, 저장은 메모리(종료하면 사라짐)입니다.
+```powershell
+streamlit run team_demo.py
+```
+화면 위에 체험 계정(관리자/검토/등록)이 표시됩니다. 검토 계정으로 `DEMO-001` 을 열면 바로 처리·저장을 체험할 수 있고, `DEMO-002` 는 관리자 배정 흐름을 연습할 수 있습니다.
+**연습·시연 대본 점검용이며 Firebase 에 저장되지 않습니다.** 실제 Firebase 연결(`team_main.py`)은 이 저장소에서 검증하지 못했고,
+키를 가진 팀원(프로젝트 소유자)이 아래 1~5단계로 확인해야 합니다.
+
 ## 1. Firebase 콘솔 (한 번만, 프로젝트 관리자)
 1. Authentication → 로그인 방법 → **이메일/비밀번호** 사용 설정
 2. Firestore Database 만들기(서울, 프로덕션 모드) → 규칙 탭에 `pacs_db_project/firestore.rules` 내용을 붙여넣고 게시

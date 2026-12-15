@@ -12,7 +12,7 @@
 | 처리 이력 · 리포트(MD/HTML/JSON) | `imageproc/report.py` |
 | 경과 영상 비교(특화 기능) | `imageproc/followup.py`, `app/followup_page.py` |
 | 팀 DB(pacs_db) 연결 | `app/pacs_adapter.py`, `app/team_pages.py` |
-| Firebase 연결 실행 앱 | `team_main.py`, `app/team_app.py` (설정: `docs/FIREBASE_SETUP.md`) |
+| Firebase 연결 실행 앱 | `team_main.py`, `app/team_app.py` (설정: `docs/FIREBASE_SETUP.md`), 키 없이 실행하는 체험 모드 `team_demo.py` |
 | Streamlit 화면 | `app/` |
 
 ## 실행

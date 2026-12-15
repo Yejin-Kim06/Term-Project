@@ -320,3 +320,28 @@ def test_app_work_panel_full_flow_admin_assigns_reviewer_finishes(tmp_path):
     next(t for t in at2.text_area if t.key == "tp_report").set_value("소견 요약").run()
     next(b for b in at2.button if b.key == "tp_done").click().run()
     assert db.get_case("rev1", "C-009")["status"] == "done" and db.list_notes("rev1", "C-009", kind="report")
+
+
+# ----------------------------------------------------------------------------- 체험 모드(team_demo.py)
+def _demo_at():
+    from streamlit.testing.v1 import AppTest
+    os.environ["PACS_DB_PATH"] = PATH
+    return AppTest.from_file(str(ROOT / "team_demo.py"), default_timeout=90).run()
+
+
+def test_demo_mode_reviewer_can_process_and_save():
+    at = _demo_at()
+    assert not at.exception and any("체험 계정" in i.value for i in at.info)
+    _login(at, "reviewer@demo.test", "demo-review-1234")
+    assert not at.error and len(at.tabs) == 5
+    next(b for b in at.button if b.key == "ip_save").click().run()
+    assert at.success                                              # 체험 케이스는 '검토 중' 이라 바로 저장됨
+
+
+def test_demo_mode_wrong_password_and_registrar_view():
+    at = _demo_at()
+    _login(at, "admin@demo.test", "bad-password")
+    assert at.error
+    at2 = _demo_at()
+    _login(at2, "registrar@demo.test", "demo-regist-1234")
+    assert not at2.error and any("검토 담당자" in i.value for i in at2.info)
