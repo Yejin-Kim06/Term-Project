@@ -12,6 +12,7 @@
 | 처리 이력 · 리포트(MD/HTML/JSON) | `imageproc/report.py` |
 | 경과 영상 비교(특화 기능) | `imageproc/followup.py`, `app/followup_page.py` |
 | 팀 DB(pacs_db) 연결 | `app/pacs_adapter.py`, `app/team_pages.py` |
+| Firebase 연결 실행 앱 | `team_main.py`, `app/team_app.py` (설정: `docs/FIREBASE_SETUP.md`) |
 | Streamlit 화면 | `app/` |
 
 ## 실행
@@ -24,6 +25,7 @@ pytest -q
 
 ## 문서
 - `docs/ALGORITHMS.md` 알고리즘 설명·실험 결과·한계 (보고서 03장 초안)
+- `docs/FIREBASE_SETUP.md` Firebase 연결·실행·동작 확인·문제 해결
 - `docs/INTEGRATION.md` 팀 앱 통합과 Firestore 이력 스키마
 - `docs/FOLLOWUP.md` 특화 기능(경과 영상 비교) 설계·검증·한계 (보고서 04장 초안)
 - `docs/DEMO_SCRIPT.md` 시연 영상 촬영 대본
