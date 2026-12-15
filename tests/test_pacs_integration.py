@@ -217,3 +217,106 @@ def test_followup_needs_two_images(tmp_path):
     at = AppTest.from_function(_script, args=(db, "reg1", "C-001"), default_timeout=60).run()
     next(r for r in at.radio if r.key == "tp_tool").set_value("경과 영상 비교").run()
     assert any("2개 이상" in i.value for i in at.info) and not at.exception
+
+
+# ----------------------------------------------------------------------------- 실행형 앱(로그인 -> 케이스 -> 영상 도구)
+from pacs_db import AuthError  # noqa: E402
+
+
+class FakeAuth:
+    """Firebase 없이 AuthClient 흉내: 가입한 계정만 로그인, uid 는 이메일 앞부분."""
+    accounts = {"rev1@test.com": ("pw-rev1-123", "rev1"), "adm@test.com": ("pw-adm-1234", "adm"), "reg1@test.com": ("pw-reg1-123", "reg1")}
+
+    def sign_in(self, email, password):
+        pw_uid = self.accounts.get(email.strip())
+        if not pw_uid or pw_uid[0] != password:
+            raise AuthError("이메일 또는 비밀번호를 확인해 주세요.")
+        return {"uid": pw_uid[1], "email": email.strip()}
+
+    def sign_up(self, email, password):
+        if email.strip() in self.accounts:
+            raise AuthError("가입할 수 없습니다. 기존 계정으로 로그인해 보세요.")
+        uid = "new_" + email.split("@")[0]
+        self.accounts[email.strip()] = (password, uid)
+        return {"uid": uid, "email": email.strip()}
+
+
+def _team_script(db, auth):
+    from app.team_app import run_app
+    run_app(db, auth)
+
+
+def _team_at(db):
+    from streamlit.testing.v1 import AppTest
+    return AppTest.from_function(_team_script, args=(db, FakeAuth()), default_timeout=90).run()
+
+
+def _login(at, email, pw, tab="in"):
+    next(t for t in at.text_input if t.key == f"tp_email_{tab}").set_value(email)
+    next(t for t in at.text_input if t.key == f"tp_pw_{tab}").set_value(pw)
+    next(b for b in at.button if b.key == f"tp_submit_{tab}").click().run()
+    assert not at.exception, at.exception
+
+
+def test_app_wrong_password_shows_error_and_stays_logged_out(env):
+    db, *_ = env
+    at = _team_at(db)
+    _login(at, "rev1@test.com", "wrong-password")
+    assert at.error and "uid" not in at.session_state and not at.sidebar.button
+
+
+def test_app_reviewer_login_sees_assigned_case_and_tools(env):
+    db, *_ = env
+    at = _team_at(db)
+    _login(at, "rev1@test.com", "pw-rev1-123")
+    assert not at.error and at.session_state["uid"] == "rev1" and len(at.tabs) == 5
+    next(b for b in at.button if b.key == "ip_save").click().run()
+    assert len(db.list_runs("rev1", "C-001")) == 1               # 로그인 -> 처리 -> DB 저장까지 연결됨
+
+
+def test_app_registrar_sees_notice_and_cannot_save(env):
+    db, *_ = env
+    at = _team_at(db)
+    _login(at, "reg1@test.com", "pw-reg1-123")
+    assert any("검토 담당자" in i.value for i in at.info)
+    next(b for b in at.button if b.key == "ip_save").click().run()
+    assert at.error and db.list_runs("adm", "C-001") == []
+
+
+def test_app_signup_creates_lowest_role_and_sees_no_cases(env):
+    db, *_ = env
+    at = _team_at(db)
+    _login(at, "newbie@test.com", "pw-new-12345", tab="up")
+    assert db.get_user("new_newbie").role == "registrar"
+    assert any("볼 수 있는 케이스가 없습니다" in i.value for i in at.info)
+
+
+def test_app_logout_returns_to_login(env):
+    db, *_ = env
+    at = _team_at(db)
+    _login(at, "rev1@test.com", "pw-rev1-123")
+    next(b for b in at.sidebar.button if b.key == "tp_logout").click().run()
+    assert "uid" not in at.session_state and any(t.key == "tp_email_in" for t in at.text_input)
+
+
+def test_app_work_panel_full_flow_admin_assigns_reviewer_finishes(tmp_path):
+    store = MemoryStore()
+    db = PacsDB(store, LocalFileStore(tmp_path / "f"))
+    for uid, role in [("reg1", "registrar"), ("rev1", "reviewer"), ("adm", "admin")]:
+        store.set(f"users/{uid}", {"role": role, "email": f"{uid}@test.com", "name": uid})
+    db.create_case("reg1", "C-009", "CT", "2026-12-01")
+    db.add_image("reg1", "C-009", "a.png", PNG(make_followup_pair()[0]))
+    at = _team_at(db)
+    _login(at, "adm@test.com", "pw-adm-1234")
+    next(b for b in at.button if b.key == "tp_assign").click().run()
+    assert db.get_case("adm", "C-009")["assigned_to"] == "rev1"
+    next(b for b in at.sidebar.button if b.key == "tp_logout").click().run()
+    at2 = _team_at(db)
+    _login(at2, "rev1@test.com", "pw-rev1-123")
+    next(b for b in at2.button if b.key == "tp_start").click().run()
+    assert db.get_case("rev1", "C-009")["status"] == "in_review"
+    next(b for b in at2.button if b.key == "tp_done").click().run()              # 리포트 없이 완료 시도
+    assert at2.error and db.get_case("rev1", "C-009")["status"] == "in_review"
+    next(t for t in at2.text_area if t.key == "tp_report").set_value("소견 요약").run()
+    next(b for b in at2.button if b.key == "tp_done").click().run()
+    assert db.get_case("rev1", "C-009")["status"] == "done" and db.list_notes("rev1", "C-009", kind="report")
